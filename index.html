@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#e58bb0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="منة الله">
+<meta name="apple-mobile-web-app-title" content="Mennatullah">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>منة الله</title>
+<title>Mennatullah</title>
 <style>
 :root{--bg:#15121b;--card:#231e2b;--line:#352e40;--text:#fff;--mute:#a99bbd;--pink:#f0a0c0;
 --class:#d7c4ff;--study:#ff9a8f;--break:#7fe8d2;--gym:#9db4ff;--ok:#4ade80;--bad:#ff6b6b}
@@ -124,7 +124,7 @@ const SCHEDULE = {
   4:[["8:00 – 9:30","Arabic O.L","class"],["9:30 – 11:00","History [G5]","class"],["11:00 – 12:15","Break","break"],["12:15 – 2:00","Dr. Gewelly","class"],["2:00 – 3:30","Gym","gym"]],
   5:[["1:00 PM","Online Phy. Gewelly","class"],["4:45 PM","Dars el 3arabi","class"]]
 };
-const NAME = "منة الله";
+const NAME = "Mennatullah";
 /* ===================================== */
 const TYPES = {
   class:{label:"Class",plural:"Classes",acts:[["y","Attended ✓"],["n","Missed ✗"],["c","Cancelled"]],yes:"Attended",no:"Missed"},
@@ -281,7 +281,7 @@ document.addEventListener("click",e=>{
   }
   else if(b.id==="copy"){
     const{r,S,missed}=stats();
-    let txt=NAME+" · report · "+r.label+"\n";
+    let txt=NAME+"’s report · "+r.label+"\n";
     for(const k in TYPES){const c=S[k],den=c.y+c.n;txt+=TYPES[k].plural+": "+(den?Math.round(c.y/den*100)+"%":"–")+` (${TYPES[k].yes} ${c.y}, ${TYPES[k].no} ${c.n})\n`}
     if(missed.length)txt+="\nMissed or skipped:\n"+missed.map(m=>"- "+fmt(m.d)+": "+m.n).join("\n");
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="Copied ✓"},()=>{prompt("Copy your report:",txt)});
@@ -359,7 +359,7 @@ const MODEL="claude-haiku-5-5",KEYK="mennatullah-api-key-v1";
     const key=getKey();
     if(!key){ans.textContent="Add your API key first: open Assistant setup below.";$("ai-setup").open=true;return}
     inp.value="";ans.textContent="…";st.textContent="";busy=true;
-    const sys="You are the voice assistant inside the personal schedule app of "+NAME+". . Answer from the data below and do time calculations carefully. "+(/[\u0600-\u06FF]/.test(q)?"Reply in Egyptian Arabic, written in Arabic script. ":"Reply in English. ")+"Keep it short and natural to be spoken aloud: no lists, no markdown, no emojis. If the data does not have the answer, say so.\n\n"+ctx();
+    const sys="You are the voice assistant inside "+NAME+"’s personal schedule app. . Answer from the data below and do time calculations carefully. "+(/[\u0600-\u06FF]/.test(q)?"Reply in Egyptian Arabic, written in Arabic script. ":"Reply in English. ")+"Keep it short and natural to be spoken aloud: no lists, no markdown, no emojis. If the data does not have the answer, say so.\n\n"+ctx();
     try{
       const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:MODEL,max_tokens:600,system:sys,messages:[...hist,{role:"user",content:q}]})});
       if(!r.ok){ans.textContent=r.status===401?"The API key was rejected. Check it in Assistant setup.":r.status===429?"Too many questions. Try again in a minute.":r.status===400?"The request was refused. Check that your account has credit.":"Couldn’t get an answer (error "+r.status+").";return}
